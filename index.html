@@ -1,0 +1,675 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Салон красоты «Прядь»</title>
+<link href="https://fonts.googleapis.com/css2?family=Golos+Text:wght@400;500;600&family=Prata&display=swap" rel="stylesheet">
+<style>
+/* Макет: полноэкранные сцены; у каждой свой цвет и свой переход, картинка живёт отдельным слоем */
+:root{--plum:#2a1226;--powder:#f3d9d6;--paper:#fff6f2;--copper:#d9784a;--wine:#7a2e4d;--sage:#17383a;
+--display:'Prata',Georgia,serif;--body:'Golos Text',system-ui,sans-serif;color-scheme:dark}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;overflow:hidden;background:#2a1226;font:16px/1.5 var(--body);color:#fff6f2}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer;background:none;border:0;-webkit-tap-highlight-color:transparent}
+:focus-visible{outline:2px solid var(--copper);outline-offset:3px}
+h1,h2,h3{font-family:var(--display);font-weight:400;line-height:1.12;text-wrap:balance}
+h1{font-size:clamp(34px,5vw,68px)}h2{font-size:clamp(28px,4vw,52px)}h3{font-size:20px}
+header{position:fixed;inset:0 0 auto;height:64px;display:flex;align-items:center;justify-content:space-between;padding:0 clamp(16px,3vw,40px);z-index:20;color:var(--fg,#fff6f2);transition:color .6s}
+header::before{content:'';position:absolute;inset:0 0 -14px;z-index:-1;background:linear-gradient(var(--hb,#321530) 65%,transparent);opacity:var(--ho,0);transition:opacity .25s}
+.logo{font:24px var(--display)}
+.logo small{font:600 12px var(--body);border:1px solid;border-radius:20px;padding:1px 8px;margin-left:10px;vertical-align:4px}
+.hbtns{display:flex;gap:8px}
+.pill{border:1px solid currentColor;border-radius:40px;padding:7px 15px;font-size:14px}
+main{position:fixed;inset:0}
+.scene{position:absolute;inset:0;visibility:hidden;overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain;background:var(--bg);color:var(--fg)}
+.scene.on,.scene.leaving{visibility:visible}.scene.on{z-index:2}.scene.leaving{z-index:1}
+.wrap{min-height:100%;max-width:1240px;margin:auto;padding:76px clamp(16px,4vw,48px) 96px;display:grid;grid-template-columns:1fr 1fr;gap:clamp(16px,4vw,64px);align-items:center}
+.text{display:flex;flex-direction:column;gap:18px;align-items:flex-start;min-width:0}
+.lead{max-width:46ch;font-size:clamp(16px,1.5vw,19px)}
+.btn{background:var(--accent,#d9784a);color:var(--on,#2a1226);border-radius:40px;padding:13px 26px;font-weight:600;transition:transform .25s,box-shadow .25s}
+.btn:hover{transform:translateY(-2px);box-shadow:0 10px 24px #0004}
+.btn:disabled{opacity:.4;cursor:default;transform:none;box-shadow:none}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.art{position:relative;height:min(72vh,640px);display:grid;place-items:center;min-width:0;perspective:1000px}
+.stage{position:relative;height:100%;aspect-ratio:4/5;max-width:100%;transition:transform .35s ease-out;transform:rotateY(calc(var(--mx,0)*7deg)) rotateX(calc(var(--my,0)*-5deg))}
+.arch{position:absolute;inset:0;border-radius:999px 999px 24px 24px;overflow:hidden;background:var(--frame);box-shadow:0 30px 60px #0005}
+.arch svg{position:absolute;inset:0;width:100%;height:100%}
+.halo{position:absolute;inset:-14px;border:1px solid var(--fg);opacity:.3;border-radius:999px 999px 34px 34px;transform:translate(calc(var(--mx,0)*-22px),calc(var(--my,0)*-16px))}
+.float{position:absolute;background:var(--paper);color:var(--plum);border-radius:16px;padding:10px 15px;font-size:13px;box-shadow:0 14px 30px #0004;animation:bob 6s ease-in-out infinite;translate:calc(var(--mx,0)*30px) calc(var(--my,0)*22px)}
+.float b{display:block;font:18px var(--display)}
+@keyframes bob{50%{transform:translateY(-12px)}}
+.sway{transform-origin:200px 90px;animation:sway 7s ease-in-out infinite}.sway.b{animation-duration:5.3s;animation-delay:-2s}
+@keyframes sway{50%{transform:rotate(.7deg) skewX(-.5deg)}}
+.blink{animation:blink 5.5s infinite;transform-origin:0 0}@keyframes blink{0%,94%,100%{transform:scaleY(1)}97%{transform:scaleY(.08)}}
+.lips path{transition:fill .35s}
+.spark{animation:tw 3.4s ease-in-out infinite;transform-box:fill-box;transform-origin:center}
+@keyframes tw{50%{opacity:.2;transform:scale(.5)}}
+.sc0{--bg:radial-gradient(circle at 75% 35%,#6a2a50,#2a1226 65%);--fg:#fff6f2;--frame:linear-gradient(165deg,#f5d3c8,#c9768a 60%,#7a2e4d)}
+.sc1{--bg:#f3d9d6;--fg:#2a1226;--accent:#7a2e4d;--on:#fff6f2;--frame:linear-gradient(160deg,#fff6f2,#e6aaa6)}
+.sc2{--bg:#17383a;--fg:#eef6ef;--accent:#f0b89a;--frame:linear-gradient(160deg,#cfe2d4,#6d9c93)}
+.sc3{--bg:var(--tint,#43182c);--fg:#fff6f2;--accent:#fff6f2;--frame:linear-gradient(165deg,#fbe7dc,#d9a6a0);transition:background-color .8s}
+.sc4{--bg:#fff6f2;--fg:#2a1226;--accent:#7a2e4d;--on:#fff6f2}
+.sc5{--bg:linear-gradient(145deg,#b8532f,#7a2e4d 75%);--fg:#fff6f2;--accent:#fff6f2}
+.sc6{--bg:#2a1226;--fg:#fff6f2}
+.sc7{--bg:linear-gradient(150deg,#2f5d62,#17383a);--fg:#fff6f2;--frame:linear-gradient(165deg,#fbe7dc,#e2a9a2)}
+.sc8{--bg:radial-gradient(circle at 70% 40%,#f7e3c8,#eec7bd);--fg:#2a1226;--accent:#7a2e4d;--on:#fff6f2}
+.lip{width:30px;height:30px;border-radius:50%;border:2px solid #fff8;transition:transform .2s}.lip[aria-pressed=true]{outline:2px solid #fff;outline-offset:3px;transform:scale(1.1)}
+#quizBox{display:flex;flex-direction:column;gap:14px;align-items:flex-start;animation:in .4s}
+.gcard{position:relative;width:min(100%,460px);aspect-ratio:1.6;transform-style:preserve-3d;transition:transform .8s cubic-bezier(.6,0,.2,1);transform:rotateY(calc(var(--mx,0)*18deg)) rotateX(calc(var(--my,0)*-14deg));container-type:inline-size}
+.gcard.turned{transform:rotateY(180deg)}
+.face{position:absolute;inset:0;border-radius:22px;padding:6cqw 7cqw;display:flex;flex-direction:column;justify-content:space-between;align-items:flex-start;text-align:left;background:var(--gift,linear-gradient(135deg,#7a2e4d,#2a1226));color:#fff6f2;backface-visibility:hidden;-webkit-backface-visibility:hidden;box-shadow:0 30px 60px #0004;overflow:hidden;overflow-wrap:anywhere}
+.face::after{content:'';position:absolute;inset:0;background:linear-gradient(110deg,transparent 35%,#fff4 50%,transparent 65%);transform:translateX(-100%);animation:shine 4.5s infinite;pointer-events:none}
+@keyframes shine{45%,100%{transform:translateX(100%)}}
+.face small{font-size:max(12px,3cqw)}.face strong{font:13cqw var(--display)}.face em{position:absolute;right:7cqw;bottom:5cqw;font:7cqw var(--display)}.face>span{font-size:max(14px,4cqw);max-width:62%}
+.rear{transform:rotateY(180deg);justify-content:center;align-items:center;text-align:center;gap:4cqw}.rear>span{font:6cqw var(--display);max-width:100%}
+.tabs button,.chip{border:1px solid color-mix(in srgb,currentColor 40%,transparent);border-radius:30px;padding:8px 15px;font-size:14px;transition:background .25s}
+.tabs [aria-pressed=true],.chip[aria-pressed=true]{background:var(--accent,#d9784a);color:var(--on,#2a1226);border-color:transparent}
+.list{width:100%;list-style:none}
+.list button{width:100%;display:flex;justify-content:space-between;gap:14px;text-align:left;padding:12px 4px;border-bottom:1px solid #2a122633;transition:padding .25s,background .25s}
+.list button:hover{padding-left:12px;background:#fff6}
+.list small{display:block;opacity:.75}
+.list b{white-space:nowrap;font-variant-numeric:tabular-nums}
+.ba{touch-action:pan-y}
+.ba .after{position:absolute;inset:0;clip-path:inset(0 0 0 var(--cut,50%))}
+.ba .line{position:absolute;top:0;bottom:0;left:var(--cut,50%);width:2px;background:#fff;pointer-events:none}
+.ba .line::after{content:'‹ ›';position:absolute;top:55%;left:-23px;width:48px;height:48px;border-radius:50%;background:#fff;color:#17383a;display:grid;place-items:center;font-size:22px}
+.ba input{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:ew-resize;touch-action:none}
+.ba:focus-within{outline:2px solid #f0b89a;outline-offset:18px}
+.tag{position:absolute;bottom:14px;background:#17383acc;color:#fff;padding:4px 12px;border-radius:20px;font-size:13px;pointer-events:none}
+.sw{width:46px;height:46px;border-radius:50%;border:3px solid transparent;box-shadow:inset 0 0 0 2px #fff8;transition:transform .25s}
+.sw[aria-pressed=true]{border-color:#fff;transform:scale(1.18)}
+.sc4 .wrap{display:flex;flex-direction:column;justify-content:center;align-items:stretch;gap:22px}
+.cards{display:flex;gap:18px;overflow-x:auto;scroll-snap-type:x mandatory;padding:8px 2px 16px}
+.card{flex:1 0 235px;scroll-snap-align:start;min-width:0;background:var(--c);border-radius:140px 140px 20px 20px;padding:10px 10px 18px;text-align:center;display:flex;flex-direction:column;align-items:center;gap:7px;transition:transform .35s}
+.card:hover{transform:translateY(-8px)}
+.card svg{width:100%;height:min(30vh,270px);border-radius:130px 130px 12px 12px;background:#fff7}
+.card p{font-size:14px;padding:0 6px;flex:1}
+.panel{background:#fff6f2;color:#2a1226;border-radius:28px;padding:clamp(18px,2.5vw,30px);box-shadow:0 30px 60px #0004;min-width:0;--accent:#7a2e4d;--on:#fff6f2;display:flex;flex-direction:column;gap:14px}
+.steps{display:flex;gap:5px}.steps i{height:4px;flex:1;border-radius:4px;background:#2a122622;transition:background .4s}.steps i.d{background:#7a2e4d}
+.opts{display:flex;flex-wrap:wrap;gap:8px}
+.days{display:flex;gap:8px;overflow-x:auto;padding:3px}.days button{flex:0 0 66px;border-radius:16px}
+.times{display:grid;grid-template-columns:repeat(auto-fill,minmax(72px,1fr));gap:8px}
+.chip:disabled{opacity:.3;text-decoration:line-through;cursor:default}
+.field{display:flex;flex-direction:column;gap:4px;font-size:14px}
+.field input{border:1px solid #2a122655;border-radius:12px;padding:11px 14px;background:#fff;font-size:16px}
+.err{color:#a3162f;font-size:14px;min-height:1.2em}
+.foot{display:flex;justify-content:space-between;gap:10px;align-items:center}
+.sum{background:#f3d9d6;border-radius:14px;padding:12px 15px;white-space:pre-line}
+#form{display:flex;flex-direction:column;gap:14px;animation:in .4s}
+@keyframes in{from{opacity:.2;transform:translateX(18px)}}
+details{width:100%;border-bottom:1px solid #fff4;padding:11px 0}summary{cursor:pointer;font-weight:600}details p{padding-top:6px;opacity:.85}
+.info{display:grid;gap:12px;width:100%}.info div{border:1px solid #fff4;border-radius:18px;padding:15px 18px}
+nav{position:fixed;left:50%;bottom:max(14px,env(safe-area-inset-bottom));translate:-50% 0;z-index:20;display:flex;align-items:center;gap:4px;background:#1a0a18e6;border-radius:40px;padding:6px;max-width:calc(100% - 20px)}
+nav .arrow{width:38px;height:38px;border-radius:50%;font-size:20px;flex:none}
+#dots{display:flex;gap:2px;overflow-x:auto;scrollbar-width:none;min-width:0}
+#dots button{padding:8px 13px;border-radius:30px;font-size:14px;white-space:nowrap}
+#dots [aria-current]{background:#fff6f2;color:#2a1226}
+#curtain{position:fixed;inset:0;z-index:15;pointer-events:none;display:flex}
+#curtain i{flex:1;margin-right:-1px;transform:scaleY(0)}
+#comb{position:fixed;inset:0;z-index:16;pointer-events:none;width:100%;height:100%}
+#toast{position:fixed;left:50%;top:72px;translate:-50% 0;z-index:30;background:#fff6f2;color:#2a1226;padding:10px 18px;border-radius:14px;box-shadow:0 10px 30px #0006;opacity:0;pointer-events:none;transition:opacity .3s;width:max-content;max-width:90%}
+#toast.show{opacity:1}
+@media(max-width:820px){
+.giftArt{order:-1;height:auto;padding-top:8px}
+.sc7 .art{display:none}
+.wrap{grid-template-columns:1fr;align-content:start;gap:22px;padding-top:70px}
+.art{height:min(36vh,400px);order:-1;margin:8px 14px 0}
+.sc5 .art{display:none}
+.float{font-size:11px;padding:7px 10px}.float b{font-size:14px}
+.card{flex-basis:76%}
+#dots button{padding:7px 11px;font-size:13px}
+.logo{font-size:20px}.pill{padding:6px 11px;font-size:13px}.logo small{display:none}
+}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<header id="head">
+ <div class="logo">Прядь<small>демо</small></div>
+ <div class="hbtns"><button class="pill" id="auto" aria-pressed="false">▶ Показ</button><button class="pill" data-go="7">Записаться</button></div>
+</header>
+<main id="main">
+
+<section class="scene sc0 on" data-id="home" data-name="Салон" aria-label="Салон">
+<div class="wrap">
+ <div class="text">
+  <h1>Образ, в котором вы узнаёте себя</h1>
+  <p class="lead">Стрижки, окрашивание, ногти, брови и уход в одном салоне. Выберите услугу, мастера и удобное время.</p>
+  <div class="row"><button class="btn" data-go="7">Записаться</button><button class="pill" data-go="3">Примерить цвет волос</button></div>
+  <p id="status"></p>
+ </div>
+ <div class="art"><div class="stage"><div class="halo"></div><div class="arch" id="heroArt"></div>
+  <div class="float" style="left:-6%;top:7%"><b>5 направлений</b>от стрижки до ухода</div>
+  <div class="float" style="right:-5%;bottom:5%;animation-delay:-3s"><b>10:00–21:00</b>каждый день</div>
+ </div></div>
+</div>
+</section>
+
+<section class="scene sc1" data-id="services" data-name="Услуги" aria-label="Услуги и цены">
+<div class="wrap">
+ <div class="text">
+  <h2>Услуги и цены</h2>
+  <div class="row tabs" id="cats"></div>
+  <ul class="list" id="svc"></ul>
+  <p style="font-size:14px">Цены примерные, для демо. Нажмите на услугу, чтобы записаться.</p>
+ </div>
+ <div class="art"><div class="stage"><div class="halo"></div><div class="arch" id="svcArt"></div></div></div>
+</div>
+</section>
+
+<section class="scene sc2" data-id="before" data-name="До и после" aria-label="До и после">
+<div class="wrap">
+ <div class="text">
+  <h2>Сдвиньте и сравните</h2>
+  <p class="lead">Потяните за круг на картинке влево или вправо.</p>
+  <div class="row tabs" id="looks"></div>
+  <p id="lookText" class="lead"></p>
+  <button class="btn" id="lookBook">Хочу такой результат</button>
+  <p style="font-size:14px;opacity:.8">Это иллюстрации. В рабочей версии здесь будут фото ваших работ.</p>
+ </div>
+ <div class="art"><div class="stage"><div class="halo"></div><div class="arch ba" id="ba"><div id="baA"></div><div class="after" id="baB"></div><div class="line"></div><span class="tag" style="left:14px">До</span><span class="tag" style="right:14px">После</span><input type="range" id="cut" min="0" max="100" value="50" aria-label="Граница между «до» и «после»"></div></div></div>
+</div>
+</section>
+
+<section class="scene sc3" id="colorScene" data-id="color" data-name="Цвет" aria-label="Примерка цвета">
+<div class="wrap">
+ <div class="text">
+  <h2>Примерьте образ</h2>
+  <p class="lead">Выберите цвет волос, помаду и причёску.</p>
+  <div class="row" id="swatches"></div>
+  <div class="row" id="lipsRow" role="group" aria-label="Цвет помады"><b style="font-size:14px">Помада:</b></div>
+  <div><h3 id="colName"></h3><p id="colText" class="lead"></p></div>
+  <div class="row tabs" id="shapes"></div>
+  <button class="btn" id="colBook">Записаться на окрашивание</button>
+  <p style="font-size:14px;opacity:.8">Настоящий оттенок зависит от ваших волос. Его подбирает мастер на консультации.</p>
+ </div>
+ <div class="art"><div class="stage"><div class="halo"></div><div class="arch" id="colArt"></div></div></div>
+</div>
+</section>
+
+<section class="scene sc7" data-id="quiz" data-name="Подбор" aria-label="Подбор услуги">
+<div class="wrap">
+ <div class="text">
+  <h2>Не знаете, что выбрать?</h2>
+  <p class="lead">Ответьте на три вопроса, и мы подскажем услугу.</p>
+  <div class="panel" style="width:100%"><div id="quizBox" aria-live="polite"></div></div>
+ </div>
+ <div class="art"><div class="stage"><div class="halo"></div><div class="arch" id="quizArt"></div></div></div>
+</div>
+</section>
+
+<section class="scene sc4" data-id="team" data-name="Мастера" aria-label="Мастера">
+<div class="wrap">
+ <div><h2>Выберите своего мастера</h2><p>Имена и описания вымышлены для демо.</p></div>
+ <div class="cards" id="team"></div>
+ <div class="row" style="justify-content:center"><button class="chip" id="tPrev">← Назад</button><button class="chip" id="tNext">Дальше →</button></div>
+</div>
+</section>
+
+<section class="scene sc8" data-id="gift" data-name="Подарок" aria-label="Подарочный сертификат">
+<div class="wrap">
+ <div class="text">
+  <h2>Подарите время для себя</h2>
+  <p class="lead">Соберите сертификат: сумма, оформление и пожелание.</p>
+  <div class="row tabs" id="sums" aria-label="Сумма"></div>
+  <div class="row" id="skins" aria-label="Оформление"></div>
+  <label class="field" style="width:100%">Кому<input id="gTo" maxlength="24" placeholder="Например, Маме"></label>
+  <label class="field" style="width:100%">Пожелание<input id="gMsg" maxlength="70" placeholder="Будь самой красивой!"></label>
+  <button class="btn" id="gCopy">Скопировать текст</button>
+  <p style="font-size:14px">Это макет: сертификат не продаётся и не действует.</p>
+ </div>
+ <div class="art giftArt"><button class="gcard" id="gcard" aria-label="Перевернуть сертификат">
+  <span class="face"><small>Подарочный сертификат · демо</small><strong id="gSum"></strong><span id="gToOut"></span><em>Прядь</em></span>
+  <span class="face rear"><span id="gMsgOut"></span><small>Образец. Не действует.</small></span>
+ </button></div>
+</div>
+</section>
+
+<section class="scene sc5" data-id="booking" data-name="Запись" aria-label="Онлайн-запись">
+<div class="wrap">
+ <div class="text">
+  <h2>Запись за четыре шага</h2>
+  <p class="lead">Услуга, мастер, время и ваши контакты.</p>
+  <p><b>Демо-режим:</b> заявка никуда не отправляется и сохраняется только в этом браузере. Свободные окна показаны для примера.</p>
+  <div class="art" style="width:100%;height:min(40vh,360px)"><div class="stage"><div class="arch" id="bookArt" style="--frame:#f3d9d6"></div></div></div>
+ </div>
+ <div class="panel"><div class="steps" id="bar" aria-hidden="true"><i></i><i></i><i></i><i></i></div><div id="formBox" aria-live="polite"></div></div>
+</div>
+</section>
+
+<section class="scene sc6" data-id="contacts" data-name="Контакты" aria-label="Контакты">
+<div class="wrap">
+ <div class="text">
+  <h2>Ждём вас в гости</h2>
+  <div class="info">
+   <div><h3>Адрес</h3><p>[Ваш город, улица, дом]</p></div>
+   <div><h3>Телефон</h3><p>+7 (000) 000-00-00 (пример)</p></div>
+   <div><h3>Часы работы</h3><p>Ежедневно с 10:00 до 21:00</p></div>
+  </div>
+  <button class="btn" data-go="7">Записаться</button>
+ </div>
+ <div class="text">
+  <h3>Частые вопросы</h3>
+  <div style="width:100%">
+  <details><summary>Можно ли прийти без записи?</summary><p>Да, если у мастера есть свободное окно. С записью надёжнее.</p></details>
+  <details><summary>Как отменить визит?</summary><p>В демо откройте раздел «Запись» и нажмите «Отменить запись».</p></details>
+  <details><summary>Сколько длится окрашивание?</summary><p>От 2 до 4 часов. Точное время зависит от длины и исходного цвета волос.</p></details>
+  <details><summary>Нужен ли тест на аллергию?</summary><p>Перед окрашиванием волос или бровей скажите мастеру о реакциях в прошлом. Тест на чувствительность делают заранее по инструкции к красителю.</p></details>
+  </div>
+ </div>
+</div>
+</section>
+</main>
+
+<div id="curtain" aria-hidden="true"></div>
+<canvas id="comb" aria-hidden="true"></canvas>
+<nav aria-label="Разделы"><button class="arrow" id="prev" aria-label="Предыдущий раздел">‹</button><div id="dots"></div><button class="arrow" id="next" aria-label="Следующий раздел">›</button></nav>
+<div id="toast" role="status"></div>
+
+<script>
+const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+const calm=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const store={get(){try{return JSON.parse(localStorage.getItem('pryad-booking'))}catch(e){return null}},set(v){try{v?localStorage.setItem('pryad-booking',JSON.stringify(v)):localStorage.removeItem('pryad-booking')}catch(e){}}};
+
+/* ---------- Рисованные портреты ---------- */
+const COLORS={copper:['#7c2f17','#c05a2c','#f0a05f'],choco:['#24120d','#553023','#a0694a'],blond:['#a57b42','#d9b374','#fff0c4'],cherry:['#2e0815','#701a35','#c04a63'],ash:['#55535a','#97949b','#e4e1e4'],black:['#09080c','#221d29','#5c5368'],rose:['#8d4257','#d27e8e','#ffd0cf'],dull:['#43362f','#75645a','#a29187']};
+/* Каждая прядь строится между двумя направляющими кривыми: [старт, три точки, три точки…] */
+const flip=p=>p.map(([x,y])=>[400-x,y]);
+const SHAPES={
+ long:[
+  {a:[[182,82],[262,60],[322,125],[312,215],[300,300],[382,385],[322,505]],b:[[181,106],[222,118],[266,140],[273,205],[286,295],[226,385],[260,505]],wave:11},
+  {a:[[182,82],[118,64],[78,135],[88,218],[100,300],[22,390],[80,505]],b:[[181,106],[158,114],[132,138],[127,205],[112,295],[172,385],[140,505]],wave:11},
+  {a:[[184,86],[250,92],[286,150],[282,230],[278,300],[330,350],[300,430]],b:[[183,98],[232,112],[268,155],[270,220],[264,300],[300,360],[272,415]],wave:7,n:22}],
+ bob:[
+  {a:[[182,82],[266,60],[326,135],[308,225],[298,285],[326,338],[266,358]],b:[[181,106],[224,118],[268,145],[273,208],[279,262],[262,312],[238,340]],wave:2},
+  {a:[[182,82],[114,64],[74,140],[92,228],[102,285],[74,338],[134,358]],b:[[181,106],[156,114],[132,140],[127,208],[121,262],[138,312],[162,340]],wave:2}],
+ bun:[
+  {a:[[184,84],[252,66],[302,125],[286,200],[284,222],[280,236],[270,248]],b:[[183,104],[224,108],[262,135],[273,185],[276,202],[272,218],[270,232]],wave:1},
+  {a:[[184,84],[130,70],[96,128],[114,200],[116,222],[120,236],[130,248]],b:[[183,104],[158,108],[136,135],[127,185],[124,202],[128,218],[130,232]],wave:1},
+  {a:[[164,84],[118,8],[286,-2],[244,86],[226,102],[170,100],[160,76]],b:[[196,78],[170,48],[232,38],[220,70],[214,84],[190,86],[188,70]],wave:2}],
+ short:[
+  {a:[[160,92],[195,38],[312,68],[284,190]],b:[[160,122],[205,102],[262,122],[275,180]],wave:3},
+  {a:[[172,84],[128,72],[106,125],[122,192]],b:[[170,116],[148,116],[132,140],[129,180]],wave:2}]
+};
+const BACK={long:'M200 70C105 66 80 160 90 260C98 345 45 405 70 505H330C355 405 302 345 310 260C320 160 295 66 200 70Z',
+ bob:'M200 70C102 66 82 170 92 270Q86 345 142 350Q200 300 258 350Q314 345 308 270C318 170 298 66 200 70Z',
+ bun:'M200 76C125 76 106 140 120 220Q124 245 142 248H258Q276 245 280 220C294 140 275 76 200 76ZM200 28C150 28 140 90 200 96C260 90 250 28 200 28Z',
+ short:'M200 68C128 68 108 130 124 205L276 205C292 130 272 68 200 68Z'};
+let uid=0;
+function rnd(s){return()=>(s=(s*16807)%2147483647)/2147483647}
+function path(p){let d='M'+p[0];for(let i=1;i<p.length;i+=3)d+='C'+p[i]+' '+p[i+1]+' '+p[i+2];return d}
+function hair(shape,c,seed,messy){
+ const R=rnd(seed),[dk,md,lt]=COLORS[c];let out='';
+ SHAPES[shape].forEach((g,gi)=>{
+  const mix=(t,j,w)=>g.a.map((p,i)=>[0,1].map(k=>+(p[k]+(g.b[i][k]-p[k])*t+(i?(R()-.5)*j+(k?0:Math.sin(i*2.1+t*1.4)*w):0)).toFixed(1)));
+  const edge=mix(0,0,g.wave), inner=mix(1,0,g.wave), back=[...inner].reverse();
+  let s=`<g class="sway ${gi%2?'b':''}">`;
+  if(!g.n)s+=`<path d="${path(edge)}L${back[0]}${path(back).replace(/^M[^C]*/,'')}Z" fill="${md}"/>`;
+  const n=g.n||90;
+  for(let i=0;i<n;i++){const r=R(),col=r<.36?dk:r<.78?md:lt;
+   s+=`<path d="${path(mix(R(),messy?34:5,g.wave))}" fill="none" stroke="${col}" stroke-width="${(.5+R()*(r>.78?1.4:3.2)).toFixed(1)}" stroke-linecap="round" opacity="${(.55+R()*.45).toFixed(2)}"/>`}
+  if(!g.n&&!messy)for(let i=0;i<9;i++)s+=`<path d="${path(mix(.25+R()*.35,3,g.wave))}" fill="none" stroke="#fff4e6" stroke-width="${(.5+R()).toFixed(1)}" stroke-linecap="round" opacity=".28" stroke-dasharray="${60+R()*70|0} ${90+R()*90|0}"/>`;
+  out+=s+'</g>';
+ });
+ return out;
+}
+/* Лицо анфас */
+function portrait(shape='long',color='copper',o={}){
+ const id='p'+(++uid),seed=o.seed||7,skin=o.skin||['#fde0d0','#f3bfa8','#d9967f'],top=o.top||'#2a1226',man=!!o.man,lip=o.lip||(man?'#b97568':'#c4455f'),eye=o.eye||'#5f7f6a',brow=color==='blond'?'#8a6038':color==='ash'?'#6f6a70':'#4a2820';
+ let sp='';if(!o.plain){const R=rnd(seed+3);for(let i=0;i<9;i++){const x=25+R()*350,y=40+R()*300,z=3+R()*7;sp+=`<path class="spark" style="animation-delay:-${(R()*3).toFixed(1)}s" fill="#fff8ee" d="M${x} ${y-z}Q${x} ${y} ${x+z} ${y}Q${x} ${y} ${x} ${y+z}Q${x} ${y} ${x-z} ${y}Q${x} ${y} ${x} ${y-z}Z"/>`}}
+ const almond='M-19 3C-13 -8 4 -13 19 -5C12 7 -6 11 -19 3Z';
+ const oneEye=(x,m)=>`<g transform="translate(${x} 202) scale(${m*1.06} 1.08)">
+  ${man?'':`<ellipse cx="3" cy="-8" rx="23" ry="12" fill="url(#${id}sh)"/>`}
+  <g class="blink"><path d="${almond}" fill="#fffaf7"/>
+  <clipPath id="${id}e${m>0?1:0}"><path d="${almond}"/></clipPath>
+  <g clip-path="url(#${id}e${m>0?1:0})"><circle cx="0" cy="-.5" r="9.4" fill="${eye}"/><circle cx="0" cy="-.5" r="9" fill="none" stroke="#24150f" stroke-width="1.6" opacity=".65"/><circle cx="0" cy="-.5" r="4.4" fill="#170c0a"/><path d="M-19 -2C-8 -12 6 -13 19 -5" stroke="#5a2a20" stroke-width="5" fill="none" opacity=".25"/></g>
+  <circle cx="${3.4*m}" cy="-4" r="2.5" fill="#fff"/><circle cx="${-3*m}" cy="3" r="1.1" fill="#fff" opacity=".85"/>
+  <g fill="none" stroke="#2b1210" stroke-linecap="round"><path d="M-19 3C-13 -8 4 -13 19 -5" stroke-width="${man?2:3}"/>${man?'':'<path d="M18 -5.5Q23 -8 26 -12" stroke-width="2.2"/><path d="M13 -8Q18 -11 20 -15M7 -10Q10 -13 11 -16M17 -6Q22 -8 25 -12" stroke-width="1.2"/>'}<path d="M-12 7C-2 11 10 8 18 -3" stroke-width=".9" opacity=".5"/></g></g>
+  <path d="M-16 -11C-6 -20 8 -21 18 -13" fill="none" stroke="#8a4a3a" stroke-width="1" opacity=".4"/>
+  <path d="M-21 ${man?-19:-22}C-9 ${man?-26:-31} 10 ${man?-28:-33} 25 -21C10 ${man?-23:-29} -7 ${man?-21:-26} -21 ${man?-15:-20}Z" fill="${brow}" opacity=".92"/></g>`;
+ const face=man?'M200 100C255 100 278 138 275 198C275 250 265 285 235 312Q220 328 200 328Q180 328 165 312C135 285 125 250 125 198C122 138 145 100 200 100Z':'M200 100C252 100 277 137 274 197C272 250 250 285 224 311Q211 326 200 326Q189 326 176 311C150 285 128 250 126 197C123 137 148 100 200 100Z';
+ return `<svg viewBox="0 0 400 500" preserveAspectRatio="xMidYMax ${o.plain&&o.card?'meet':'slice'}" role="img" aria-label="Иллюстрация: причёска">
+ <defs><radialGradient id="${id}" cx=".5" cy=".4" r=".68"><stop offset="0" stop-color="${skin[0]}"/><stop offset=".68" stop-color="${skin[0]}"/><stop offset="1" stop-color="${skin[1]}"/></radialGradient>
+ <linearGradient id="${id}n" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${skin[2]}"/><stop offset=".55" stop-color="${skin[1]}"/><stop offset="1" stop-color="${skin[0]}"/></linearGradient>
+ <radialGradient id="${id}bl"><stop offset="0" stop-color="#ee6f78" stop-opacity="${man?.12:.42}"/><stop offset="1" stop-color="#ee6f78" stop-opacity="0"/></radialGradient>
+ <radialGradient id="${id}sh"><stop offset="0" stop-color="#b8607a" stop-opacity=".5"/><stop offset="1" stop-color="#b8607a" stop-opacity="0"/></radialGradient></defs>${sp}
+ <path d="${BACK[shape]}" fill="${COLORS[color][0]}"/>
+ <path fill="url(#${id}n)" d="M${man?'168 270L166 365':'176 270L176 365'}C172 405 125 410 65 448L55 505H345L335 448C275 410 228 405 224 365L${man?'234 270':'224 270'}Z"/>
+ <path fill="${top}" d="${man?'M40 505C52 440 120 420 164 398Q200 440 236 398C280 420 348 440 360 505Z':'M46 505C55 455 105 432 135 424C150 462 175 476 200 476C225 476 250 462 265 424C295 432 345 455 354 505Z'}"/>
+ ${man||shape==='long'?'':`<g fill="url(#${id})"><ellipse cx="126" cy="218" rx="10" ry="18"/><ellipse cx="274" cy="218" rx="10" ry="18"/></g>`}
+ <path d="${face}" fill="url(#${id})"/>
+ <g fill="url(#${id}bl)"><ellipse cx="154" cy="246" rx="27" ry="19"/><ellipse cx="246" cy="246" rx="27" ry="19"/></g>
+ ${man?'<path d="M130 240C140 300 175 328 200 328S260 300 270 240C255 270 235 268 222 266Q200 258 178 266C165 268 145 270 130 240Z" fill="#4a2c28" opacity=".28"/>':''}
+ ${oneEye(168,-1)}${oneEye(232,1)}
+ <path d="M205 212C205 228 211 240 210 247" fill="none" stroke="#c98370" stroke-width="2" stroke-linecap="round" opacity=".45"/>
+ <path d="M190 251Q193 256 198 254Q201 258 205 254Q209 256 211 251" fill="none" stroke="#b86a5c" stroke-width="1.8" stroke-linecap="round"/>
+ <ellipse cx="200" cy="244" rx="4" ry="6" fill="#fff" opacity=".3"/>
+ <g class="lips" style="--lip:${lip}"><path style="fill:var(--lip)" d="M176 278C185 276 190 267 196 269Q200 272 204 269C210 267 215 276 224 278C212 283 188 283 176 278Z"/><path style="fill:var(--lip)" d="M176 278C188 283 212 283 224 278C216 294 209 298 200 298C191 298 184 294 176 278Z" opacity=".88"/><path d="M175 277.5C188 283.5 212 283.5 225 277.5" fill="none" stroke="#6d1c2e" stroke-width="1.3" stroke-linecap="round" opacity=".75"/><path d="M190 290Q200 293 210 290" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" opacity=".45"/></g>
+ ${hair(shape,color,seed,o.messy)}
+ ${man||shape==='short'&&o.plain?'':`<g fill="none" stroke="#ffd98a" stroke-width="2"><path d="M${shape==='long'?126:125} 236v14M${shape==='long'?274:275} 236v14"/></g><g fill="#fff6dc" stroke="#e5b455" stroke-width="1.5"><circle cx="${shape==='long'?126:125}" cy="256" r="6"/><circle cx="${shape==='long'?274:275}" cy="256" r="6"/></g>`}
+ ${man?'':'<path d="M170 372Q200 405 230 372" fill="none" stroke="#e5b455" stroke-width="1.4"/><circle cx="200" cy="391" r="4" fill="#fff6dc" stroke="#e5b455"/>'}
+ </svg>`;
+}
+
+/* ---------- Рисованные натюрморты для услуг ---------- */
+const scissors=`<g class="blade" fill="none" stroke="#7a2e4d" stroke-width="13" stroke-linecap="round"><g><path d="M200 245L112 90" stroke="#8d8791"/><path d="M200 245L252 335"/><circle cx="271" cy="368" r="34"/></g><g><path d="M200 245L288 90" stroke="#b7b2bb"/><path d="M200 245L148 335"/><circle cx="129" cy="368" r="34"/></g></g><circle cx="200" cy="245" r="9" fill="#d9a441"/>`;
+const bottle=(x,y,c,s=1)=>`<g transform="translate(${x} ${y}) scale(${s})"><rect x="22" y="0" width="36" height="85" rx="9" fill="#2a1226"/><path d="M12 85H68Q84 100 82 130V185Q80 200 65 200H15Q0 200 -2 185V130Q-4 100 12 85Z" fill="${c}"/><path d="M12 120V180" stroke="#fff" stroke-width="7" stroke-linecap="round" opacity=".5"/></g>`;
+const svgWrap=b=>`<svg viewBox="0 0 400 500" preserveAspectRatio="xMidYMid slice" role="img" aria-label="Иллюстрация услуги">${b}</svg>`;
+const CATS=[
+ {name:'Волосы',art:()=>svgWrap(`<ellipse cx="200" cy="440" rx="150" ry="15" fill="#7a2e4d" opacity=".18"/><g class="sway">${scissors}</g><g transform="rotate(-18 200 410)"><rect x="65" y="395" width="270" height="24" rx="9" fill="#2a1226"/>${Array.from({length:30},(_,i)=>`<rect x="${74+i*8.6}" y="418" width="4" height="30" rx="2" fill="#2a1226"/>`).join('')}</g>`),
+  items:[['Женская стрижка','60 мин',2500,60],['Укладка','45 мин',1800,45],['Окрашивание в один тон','2 часа',4500,120],['Сложное окрашивание','3,5 часа',9000,210],['Уход и восстановление','60 мин',3200,60]]},
+ {name:'Барбер',art:()=>svgWrap(`<rect x="135" y="85" width="130" height="30" rx="15" fill="#2a1226"/><clipPath id="pole"><rect x="150" y="112" width="100" height="276"/></clipPath><g clip-path="url(#pole)"><rect x="150" y="112" width="100" height="276" fill="#fff6f2"/><g class="stripes">${Array.from({length:12},(_,i)=>`<path d="M140 ${40+i*70}l120 -60v30l-120 60Z" fill="${i%2?'#7a2e4d':'#2f6f78'}"/>`).join('')}</g><rect x="165" y="112" width="14" height="276" fill="#fff" opacity=".45"/></g><rect x="135" y="385" width="130" height="30" rx="15" fill="#2a1226"/><circle cx="200" cy="63" r="25" fill="#d9a441"/>`),
+  items:[['Мужская стрижка','45 мин',1700,45],['Оформление бороды','30 мин',1100,30],['Стрижка и борода','75 мин',2500,75],['Детская стрижка','40 мин',1300,40]]},
+ {name:'Ногти',art:()=>svgWrap(`<ellipse cx="200" cy="418" rx="165" ry="18" fill="#7a2e4d" opacity=".18"/><g class="hop">${bottle(52,215,'#c0405c')}</g><g class="hop two">${bottle(150,150,'#7a2e4d',1.3)}</g><g class="hop three">${bottle(280,235,'#e7957c',.9)}</g>`),
+  items:[['Маникюр с покрытием','90 мин',2300,90],['Маникюр без покрытия','45 мин',1300,45],['Педикюр с покрытием','100 мин',3100,100],['Снятие покрытия','20 мин',400,20]]},
+ {name:'Брови и ресницы',art:()=>svgWrap(`<g class="sway"><g fill="none" stroke="#3a1a1c" stroke-linecap="round">${Array.from({length:46},(_,i)=>{const x=65+i*5.8,y=190-Math.sin(i/45*2.7)*65;return `<path d="M${x} ${y+18}q8 -16 ${22} -${24-i/3}" stroke-width="3"/>`}).join('')}<path d="M80 290Q200 390 325 285" stroke-width="7"/>${Array.from({length:17},(_,i)=>{const t=i/16,x=80+245*t,y=290+190*t*(1-t)-5*t;return `<path d="M${x} ${y}q${(t-.5)*25} 25 ${(t-.5)*55} ${38+Math.sin(t*3.14)*12}" stroke-width="3.5"/>`}).join('')}</g></g>`),
+  items:[['Коррекция бровей','30 мин',900,30],['Окрашивание бровей','30 мин',800,30],['Ламинирование ресниц','75 мин',2700,75]]},
+ {name:'Лицо',art:()=>svgWrap(`<ellipse cx="200" cy="395" rx="160" ry="18" fill="#7a2e4d" opacity=".18"/><rect x="95" y="260" width="210" height="130" rx="30" fill="#fff6f2"/><rect x="110" y="225" width="180" height="46" rx="13" fill="#d9a441"/><text x="200" y="338" text-anchor="middle" font-family="Prata,serif" font-size="30" fill="#7a2e4d">уход</text><g class="hop"><path d="M285 205C215 175 225 90 325 70C345 150 330 190 285 205Z" fill="#4d7c6b"/><path d="M280 220L315 100" stroke="#cfe2d4" stroke-width="3"/></g><g class="hop two"><circle cx="105" cy="145" r="34" fill="#fff6f2" opacity=".85"/><circle cx="155" cy="90" r="17" fill="#fff6f2" opacity=".7"/></g>`),
+  items:[['Уходовая процедура для лица','60 мин',3000,60],['Дневной макияж','60 мин',2800,60],['Вечерний макияж','75 мин',3800,75]]}
+];
+const css=document.createElement('style');css.textContent=`.blade>g{transform-origin:200px 245px;animation:snip 3.6s ease-in-out infinite}.blade>g+g{animation-name:snip2}@keyframes snip{0%,60%,100%{transform:rotate(0)}72%,88%{transform:rotate(17deg)}80%{transform:rotate(3deg)}}@keyframes snip2{0%,60%,100%{transform:rotate(0)}72%,88%{transform:rotate(-17deg)}80%{transform:rotate(-3deg)}}.hop{animation:bob 4s ease-in-out infinite}.two{animation-delay:-1.3s}.three{animation-delay:-2.6s}.stripes{animation:pole 2.4s linear infinite}@keyframes pole{to{transform:translateY(-140px)}}`;document.head.append(css);
+const ALL=CATS.flatMap((c,ci)=>c.items.map(([n,t,p,m])=>({n,t,p,m,ci})));
+const money=n=>n.toLocaleString('ru-RU')+' ₽';
+const MASTERS=[
+ {n:'Алина',r:'Колорист, стилист',d:'Сложные окрашивания и мягкие переходы цвета.',cats:[0],art:['long','cherry',{seed:11,top:'#fff6f2'}],c:'#f3d9d6'},
+ {n:'Марк',r:'Барбер',d:'Мужские и детские стрижки, борода.',cats:[1],art:['short','black',{seed:23,man:true,eye:'#5a3b28',top:'#2f6f78'}],c:'#d5e5dd'},
+ {n:'Софья',r:'Стилист по волосам',d:'Стрижки, укладки и собранные причёски.',cats:[0],art:['bun','choco',{seed:31,top:'#b8532f'}],c:'#f6e2c8'},
+ {n:'Дина',r:'Мастер ногтевого сервиса',d:'Маникюр, педикюр и аккуратное покрытие.',cats:[2],art:['bob','blond',{seed:41,top:'#7a2e4d'}],c:'#e5dcea'},
+ {n:'Вера',r:'Брови, макияж, уход',d:'Естественные брови и макияж под ваш образ.',cats:[3,4],art:['bob','black',{seed:53,top:'#17383a'}],c:'#f3d9d6'}
+];
+
+const PAL=[['cherry','Спелая вишня','Глубокий винный оттенок с красным бликом.','#43182c'],['copper','Тёплая медь','Яркий рыжий с золотистым светом.','#6b2a17'],['choco','Тёмный шоколад','Спокойный насыщенный коричневый.','#2f1b17'],['blond','Медовый блонд','Мягкий светлый тон с тёплыми прядями.','#6b4f2a'],['rose','Пыльная роза','Нежный розовый пастельный оттенок.','#74384b'],['ash','Пепельный','Холодный серебристый тон.','#3d4250'],['black','Чёрный кофе','Плотный тёмный цвет с мягким блеском.','#16131f']];
+let col=0,shp=0,lipI=0;
+const LIPS=[['#c4455f','Ягодная'],['#b3202e','Красная'],['#d9786c','Персиковая'],['#bd7678','Нюдовая'],['#7d2146','Винная'],['#e0568a','Фуксия']];
+/* ---------- Сцены и переходы ---------- */
+const scenes=$$('.scene'),N=scenes.length;let cur=0,busy=false;
+const EASE='cubic-bezier(.7,0,.2,1)';
+const BG=['#7a2e4d','#e9b8b3','#2c5c5c','#8c3a55','#2f5d62','#f3d9d6','#eec7bd','#b8532f','#4a2142'];
+$('#dots').innerHTML=scenes.map((s,i)=>`<button data-go="${i}">${s.dataset.name}</button>`).join('');
+$('#curtain').innerHTML='<i></i>'.repeat(9);
+function chrome(i){
+ $$('#dots button').forEach((b,j)=>j===i?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current'));
+ const d=$('#dots'),b=d.children[i];d.scrollTo({left:b.offsetLeft-d.offsetLeft-(d.clientWidth-b.offsetWidth)/2,behavior:'smooth'});
+ $('#head').style.setProperty('--fg',[1,5,6].includes(i)?'#2a1226':'#fff6f2');
+ $('#prev').disabled=i===0;$('#next').disabled=i===N-1;
+ $('#prev').style.opacity=i?1:.3;$('#next').style.opacity=i<N-1?1:.3;
+ scenes.forEach((s,j)=>s.inert=j!==i);
+ headBg();
+}
+let queued=null;
+/* подложка под шапкой появляется, только когда под неё уезжает текст */
+function headBg(){const h=$('#head').style;h.setProperty('--hb',['#3a1733','#f3d9d6','#17383a',PAL[col][3],'#2f5a5f','#fff6f2','#f2d9c4','#ac502f','#2a1226'][cur]);h.setProperty('--ho',scenes[cur].scrollTop>8?1:0)}
+scenes.forEach(s=>s.addEventListener('scroll',headBg,{passive:true}));
+async function go(i,ev){
+ i=Math.max(0,Math.min(N-1,i));
+ if(busy){queued=i;return} if(i===cur)return;
+ busy=true;
+ const from=scenes[cur],to=scenes[i],dir=i>cur?1:-1;cur=i;
+ to.scrollTop=0;from.classList.replace('on','leaving');to.classList.add('on');chrome(i);
+ try{history.replaceState(null,'','#'+to.dataset.id)}catch(e){}
+ const anims=[],A=(el,k,o)=>{const a=el.animate(k,{duration:1000,easing:EASE,fill:'backwards',...o});anims.push(a);return a};
+ if(calm)A(to,[{opacity:0},{opacity:1}],{duration:200});
+ else{
+  const type=['iris','slide','cut','strips','slide','rise','iris','cut','blinds'][i];
+  if(type==='iris'){
+   const x=ev&&ev.clientX?ev.clientX:innerWidth*.7,y=ev&&ev.clientY?ev.clientY:innerHeight*.5;
+   A(to,[{clipPath:`circle(0px at ${x}px ${y}px)`},{clipPath:`circle(${Math.hypot(innerWidth,innerHeight)}px at ${x}px ${y}px)`}]);
+   A(from,[{transform:'scale(1)'},{transform:'scale(1.12)'}]);
+  }else if(type==='slide'){
+   A(to,[{transform:`translateX(${dir*100}%)`},{transform:'none'}]);
+   A(from,[{transform:'none',filter:'brightness(1)'},{transform:`translateX(${-dir*30}%)`,filter:'brightness(.5)'}]);
+  }else if(type==='cut'){
+   A(to,[{clipPath:'polygon(0 0,0 0,-40% 100%,-40% 100%)'},{clipPath:'polygon(0 0,140% 0,100% 100%,-40% 100%)'}],{duration:1150});
+   comb();
+  }else if(type==='rise'){
+   A(to,[{transform:'translateY(100%)',borderRadius:'50% 50% 0 0'},{transform:'none',borderRadius:'0 0 0 0'}]);
+   A(from,[{transform:'none'},{transform:'translateY(-18%) scale(.94)'}]);
+  }else{
+   to.style.visibility='hidden';from.style.zIndex=3;
+   const strips=$$('#curtain i'),horiz=type==='blinds';
+   $('#curtain').style.flexDirection=horiz?'column':'row';
+   const run=(a,b,origin)=>Promise.all(strips.map((s,k)=>{s.style.background=BG[i];s.style.transformOrigin=origin(k);return s.animate([{transform:horiz?`scaleX(${a})`:`scaleY(${a})`},{transform:horiz?`scaleX(${b})`:`scaleY(${b})`}],{duration:300,delay:k*22,easing:EASE,fill:'both'}).finished}));
+   await run(0,1,k=>horiz?(k%2?'right':'left'):(k%2?'bottom':'top'));
+   to.style.visibility='';from.style.zIndex='';from.classList.remove('leaving');
+   await run(1,0,k=>horiz?(k%2?'left':'right'):(k%2?'top':'bottom'));
+   strips.forEach(s=>s.getAnimations().forEach(a=>a.cancel()));
+  }
+  /* картинка и текст движутся по своим траекториям */
+  const art=to.querySelector('.art'),moves=['scale(1.25) rotate(4deg)','translateX(35%) rotate(9deg)','translateY(-22%) scale(.85)','scale(.6) rotate(-10deg)'];
+  if(art)A(art,[{transform:moves[i%4],opacity:0},{transform:'none',opacity:1}],{duration:900,delay:80,easing:'cubic-bezier(.2,.9,.2,1)'});
+  to.querySelectorAll('.text>*,.card,.sc5 .panel').forEach((el,k)=>A(el,[{transform:'translateY(36px)',opacity:0},{transform:'none',opacity:1}],{duration:550,delay:150+k*40,easing:'cubic-bezier(.2,.8,.2,1)'}));
+ }
+ await Promise.race([Promise.all(anims.map(a=>a.finished.catch(()=>{}))),new Promise(r=>setTimeout(r,2200))]);
+ anims.forEach(a=>a.cancel());from.classList.remove('leaving');busy=false;
+ /* пересобираем слой сцены: иначе после некоторых переходов часть кнопок не ловит нажатия */
+ const keep=to.scrollTop;to.style.display='none';void to.offsetHeight;to.style.display='';to.scrollTop=keep;
+ if(queued!==null){const q=queued;queued=null;go(q)}
+}
+/* «расчёсывающие» пряди, пролетающие вслед за диагональным переходом */
+function comb(){
+ const c=$('#comb'),x=c.getContext('2d'),W=c.width=innerWidth,H=c.height=innerHeight,R=rnd(5),t0=performance.now();
+ const L=Array.from({length:70},()=>({y:R()*H,a:20+R()*80,w:.5+R()*2.5,o:R()*.18,c:['#f0b89a','#fff6f2','#d9784a'][R()*3|0]}));
+ (function f(t){const p=(t-t0)/1150;x.clearRect(0,0,W,H);if(p>=1)return;
+  const head=-W*.5+p*W*2;x.globalAlpha=Math.sin(Math.PI*p);
+  L.forEach(l=>{const sx=head-l.o*W*2;x.beginPath();x.moveTo(sx-W*.45,l.y+l.a);x.bezierCurveTo(sx-W*.3,l.y-l.a,sx-W*.15,l.y+l.a,sx,l.y);x.strokeStyle=l.c;x.lineWidth=l.w;x.stroke()});
+  requestAnimationFrame(f)})(t0);
+}
+
+/* ---------- Управление: кнопки, колесо, свайп, клавиши, показ ---------- */
+let timer=null;
+function auto(on){
+ clearInterval(timer);timer=null;
+ if(on)timer=setInterval(()=>go((cur+1)%N),4800);
+ $('#auto').textContent=on?'❚❚ Пауза':'▶ Показ';$('#auto').setAttribute('aria-pressed',on);
+}
+$('#auto').onclick=()=>{const on=!timer;auto(on);if(on)go((cur+1)%N)};
+['pointerdown','keydown','wheel'].forEach(t=>addEventListener(t,e=>{if(timer&&!e.target.closest?.('#auto'))auto(false)},{passive:true}));
+addEventListener('click',e=>{const b=e.target.closest('[data-go]');if(b)go(+b.dataset.go,e)});
+$('#prev').onclick=e=>go(cur-1,e);$('#next').onclick=e=>go(cur+1,e);
+const edge=(s,d)=>d>0?s.scrollTop+s.clientHeight>=s.scrollHeight-3:s.scrollTop<=2;
+let acc=0,last=0,wheelLock=false;
+addEventListener('wheel',e=>{
+ if(e.target.closest('.opts'))return;
+ if(Math.abs(e.deltaX)>Math.abs(e.deltaY)||e.ctrlKey)return;
+ const now=Date.now();if(now-last>220){acc=0;wheelLock=false}last=now;
+ const d=Math.sign(e.deltaY);
+ if(busy||wheelLock||!edge(scenes[cur],d)){if(!edge(scenes[cur],d))wheelLock=true;return}
+ acc+=e.deltaY*(e.deltaMode?30:1);
+ if(Math.abs(acc)>60){wheelLock=true;go(cur+d)}
+},{passive:true});
+let t=null;
+addEventListener('touchstart',e=>{t=e.touches.length>1||e.target.closest('.ba,.cards,.days,.opts,nav,input')?null:{x:e.touches[0].clientX,y:e.touches[0].clientY,up:edge(scenes[cur],-1),down:edge(scenes[cur],1)}},{passive:true});
+addEventListener('touchend',e=>{if(!t)return;const dx=e.changedTouches[0].clientX-t.x,dy=e.changedTouches[0].clientY-t.y;
+ if(Math.abs(dx)>70&&Math.abs(dx)>Math.abs(dy)*1.6)go(cur+(dx<0?1:-1));
+ else if(Math.abs(dy)>80&&Math.abs(dy)>Math.abs(dx)*1.4&&(dy<0?t.down:t.up))go(cur+(dy<0?1:-1));t=null},{passive:true});
+addEventListener('keydown',e=>{
+ if(e.target.closest('input,summary'))return;
+ const d={ArrowRight:1,PageDown:1,ArrowLeft:-1,PageUp:-1}[e.key];
+ if(d){e.preventDefault();go(cur+d)}
+});
+addEventListener('pointermove',e=>{if(calm)return;const r=document.documentElement.style;r.setProperty('--mx',(e.clientX/innerWidth-.5).toFixed(3));r.setProperty('--my',(e.clientY/innerHeight-.5).toFixed(3))},{passive:true});
+const fromHash=()=>scenes.findIndex(s=>'#'+s.dataset.id===location.hash);
+addEventListener('hashchange',()=>{const i=fromHash();if(i>=0)go(i)});
+function toast(m){const el=$('#toast');el.textContent=m;el.classList.add('show');clearTimeout(el._t);el._t=setTimeout(()=>el.classList.remove('show'),2600)}
+const press=(box,el)=>[...box.children].forEach(b=>b.setAttribute('aria-pressed',b===el));
+const morph=(el,html)=>{el.innerHTML=html;if(!calm)el.firstElementChild.animate([{opacity:0,transform:'scale(1.12) rotate(3deg)',filter:'blur(8px)'},{opacity:1,transform:'none',filter:'blur(0)'}],{duration:700,easing:'ease-out'})};
+
+/* ---------- Наполнение сцен ---------- */
+$('#heroArt').innerHTML=portrait('long','copper');
+$('#bookArt').innerHTML=portrait('bun','copper',{seed:19});
+function showCat(i,anim){
+ press($('#cats'),$('#cats').children[i]);
+ anim?morph($('#svcArt'),CATS[i].art()):$('#svcArt').innerHTML=CATS[i].art();
+ $('#svc').innerHTML=CATS[i].items.map(([n,t,p])=>`<li><button data-s="${ALL.findIndex(s=>s.n===n)}"><span>${n}<small>${t}</small></span><b>${money(p)}</b></button></li>`).join('');
+}
+$('#cats').innerHTML=CATS.map(c=>`<button>${c.name}</button>`).join('');
+[...$('#cats').children].forEach((b,i)=>b.onclick=()=>showCat(i,true));showCat(0);
+$('#svc').onclick=e=>{const b=e.target.closest('[data-s]');if(b){pick(+b.dataset.s);go(7,e)}};
+
+const LOOKS=[
+ {n:'Медные волны',s:3,t:'Тусклый тон меняем на тёплую медь и мягкие волны.',a:['long','dull',{messy:true}],b:['long','copper',{}]},
+ {n:'Новое каре',s:0,t:'Убираем длину и придаём волосам чёткую форму каре.',a:['long','dull',{messy:true}],b:['bob','choco',{}]},
+ {n:'Сияющий блонд',s:3,t:'Многотонный блонд и гладкая укладка.',a:['bob','dull',{messy:true}],b:['bob','blond',{}]}];
+let look=0;
+function showLook(i){look=i;press($('#looks'),$('#looks').children[i]);const L=LOOKS[i];
+ $('#baA').innerHTML=portrait(L.a[0],L.a[1],{...L.a[2],plain:true,top:'#4c5553',lip:'#b98079'});
+ $('#baB').innerHTML=`<div style="position:absolute;inset:0;background:linear-gradient(160deg,#ffe3cf,#d98a86)">${portrait(L.b[0],L.b[1],L.b[2])}</div>`;
+ $('#lookText').textContent=L.t;setCut(50)}
+const setCut=v=>{$('#cut').value=v;$('#ba').style.setProperty('--cut',v+'%')};
+$('#cut').oninput=e=>setCut(e.target.value);
+$('#looks').innerHTML=LOOKS.map(l=>`<button>${l.n}</button>`).join('');
+[...$('#looks').children].forEach((b,i)=>b.onclick=()=>showLook(i));showLook(0);
+$('#lookBook').onclick=e=>{pick(LOOKS[look].s);go(7,e)};
+
+const SH=[['long','Длинные'],['bob','Каре'],['bun','Пучок'],['short','Короткие']];
+function paint(anim){
+ const [k,n,d,bg]=PAL[col];press($('#swatches'),$('#swatches').children[col]);press($('#shapes'),$('#shapes').children[shp]);
+ press(lipBox(),lipBox().querySelectorAll('.lip')[lipI]);
+ const h=portrait(SH[shp][0],k,{seed:13,lip:LIPS[lipI][0]});anim?morph($('#colArt'),h):$('#colArt').innerHTML=h;
+ $('#colName').textContent=n;$('#colText').textContent=d;$('#colorScene').style.setProperty('--tint',bg);BG[3]=bg;
+}
+function lipBox(){return $('#lipsRow')}
+$('#lipsRow').insertAdjacentHTML('beforeend',LIPS.map(l=>`<button class="lip" style="background:${l[0]}" aria-label="${l[1]} помада" title="${l[1]}"></button>`).join(''));
+$$('.lip').forEach((b,i)=>b.onclick=()=>{lipI=i;press(lipBox(),b);const g=$('#colArt .lips');g.style.setProperty('--lip',LIPS[i][0]);toast(LIPS[i][1]+' помада')});
+$('#swatches').innerHTML=PAL.map(p=>`<button class="sw" style="background:linear-gradient(135deg,${COLORS[p[0]][2]},${COLORS[p[0]][1]} 50%,${COLORS[p[0]][0]})" aria-label="${p[1]}" title="${p[1]}"></button>`).join('');
+$('#shapes').innerHTML=SH.map(s=>`<button>${s[1]}</button>`).join('');
+[...$('#swatches').children].forEach((b,i)=>b.onclick=()=>{col=i;paint(true)});
+[...$('#shapes').children].forEach((b,i)=>b.onclick=()=>{shp=i;paint(true)});paint();
+$('#colBook').onclick=e=>{pick(3,`Оттенок: ${PAL[col][1]}`);go(7,e)};
+
+$('#team').innerHTML=MASTERS.map((m,i)=>`<article class="card" style="--c:${m.c}">${portrait(m.art[0],m.art[1],{...m.art[2],plain:true,card:true})}<h3>${m.n}</h3><b style="font-size:14px">${m.r}</b><p>${m.d}</p><button class="btn" data-m="${i}">Записаться</button></article>`).join('');
+$('#team').onclick=e=>{const b=e.target.closest('[data-m]');if(!b)return;const i=+b.dataset.m;
+ if(B.s===null||!MASTERS[i].cats.includes(ALL[B.s].ci)){B.s=null;B.time=null}
+ B.m=i;B.time=null;B.step=0;B.done=false;if(store.get())toast('Сначала отмените текущую запись, чтобы создать новую');render();go(7,e)};
+const slideTeam=d=>$('#team').scrollBy({left:d*($('#team .card').offsetWidth+18),behavior:'smooth'});
+$('#tPrev').onclick=()=>slideTeam(-1);$('#tNext').onclick=()=>slideTeam(1);
+
+/* ---------- Подбор услуги ---------- */
+const QUIZ=[
+ ['Что хочется обновить?',['Волосы','Руки','Взгляд','Лицо']],
+ {0:['Какой результат нужен?',[['Новая форма','Женская стрижка'],['Новый цвет','Сложное окрашивание'],['Блеск и гладкость','Уход и восстановление'],['Причёска на вечер','Укладка']]],
+  1:['Нужно цветное покрытие?',[['Да','Маникюр с покрытием'],['Нет, только форма','Маникюр без покрытия']]],
+  2:['Что подчеркнуть?',[['Брови: форму','Коррекция бровей'],['Брови: цвет','Окрашивание бровей'],['Ресницы','Ламинирование ресниц']]],
+  3:['Для какого случая?',[['Уход для себя','Уходовая процедура для лица'],['Дневные дела','Дневной макияж'],['Праздник','Вечерний макияж']]]},
+ ['Сколько у вас времени?',['До часа','Могу не спешить']]
+];
+const Q={a:[]};
+const QART=[['long','copper'],['bob','choco'],['bun','cherry'],['long','blond']];
+function quiz(){
+ const n=Q.a.length,box=$('#quizBox');
+ if(n<3){const q=n===1?QUIZ[1][Q.a[0]]:QUIZ[n],opts=q[1].map(o=>Array.isArray(o)?o[0]:o);
+  box.innerHTML=`<small>Вопрос ${n+1} из 3</small><h3>${q[0]}</h3><div class="opts">${opts.map((o,i)=>`<button class="chip" data-q="${i}">${o}</button>`).join('')}</div>${n?'<button class="chip" data-back>← Назад</button>':''}`;
+ }else{const i=ALL.findIndex(x=>x.n===QUIZ[1][Q.a[0]][1][Q.a[1]][1]),v=ALL[i];
+  box.innerHTML=`<small>Вам может подойти</small><h3>${v.n}</h3><p>${money(v.p)}, около ${v.m} мин.${Q.a[2]===0&&v.m>60?' Это дольше часа, поэтому выберите день посвободнее.':''}</p><div class="row"><button class="btn" data-take="${i}">Записаться</button><button class="chip" data-again>Пройти заново</button></div>`}
+ box.style.animation='none';box.offsetWidth;box.style.animation='';
+}
+$('#quizBox').onclick=e=>{const b=e.target.closest('button');if(!b)return;e.stopPropagation();
+ if(b.dataset.take!==undefined){pick(+b.dataset.take);go(7,e);return}
+ if(b.dataset.q!==undefined){Q.a.push(+b.dataset.q);if(Q.a.length===1)morph($('#quizArt'),portrait(...QART[Q.a[0]],{seed:29}))}
+ else if('back' in b.dataset)Q.a.pop();else Q.a=[];
+ quiz();$('#quizBox button')?.focus({preventScroll:true})};
+$('#quizArt').innerHTML=portrait('bob','rose',{seed:29});quiz();
+/* ---------- Сертификат ---------- */
+const SUMS=[2000,3000,5000,10000],SKINS=[['Сливовый','linear-gradient(135deg,#7a2e4d,#2a1226)'],['Медный','linear-gradient(135deg,#a94a24,#6b2a17)'],['Изумрудный','linear-gradient(135deg,#2f6f6a,#122d2f)']];
+let gs=1;
+const gText=()=>{$('#gSum').textContent=money(SUMS[gs]);$('#gToOut').textContent=$('#gTo').value.trim()?'Кому: '+$('#gTo').value.trim():'Для близкого человека';$('#gMsgOut').textContent=$('#gMsg').value.trim()||'Будь самой красивой!'};
+$('#sums').innerHTML=SUMS.map(v=>`<button>${money(v)}</button>`).join('');
+$('#skins').innerHTML=SKINS.map(v=>`<button class="chip">${v[0]}</button>`).join('');
+[...$('#sums').children].forEach((b,i)=>b.onclick=()=>{gs=i;press($('#sums'),b);$('#gcard').classList.remove('turned');gText()});
+[...$('#skins').children].forEach((b,i)=>b.onclick=()=>{press($('#skins'),b);$('#gcard').style.setProperty('--gift',SKINS[i][1])});
+press($('#sums'),$('#sums').children[1]);press($('#skins'),$('#skins').children[0]);
+$('#gTo').oninput=()=>{$('#gcard').classList.remove('turned');gText()};
+$('#gMsg').oninput=()=>{$('#gcard').classList.add('turned');gText()};
+$('#gcard').onclick=()=>$('#gcard').classList.toggle('turned');
+$('#gCopy').onclick=async()=>{const t=`Образец сертификата (не действует)\n${money(SUMS[gs])}\n${$('#gToOut').textContent}\n${$('#gMsgOut').textContent}`;try{await navigator.clipboard.writeText(t);toast('Скопировано')}catch(e){toast('Не удалось скопировать')}};
+gText();
+
+/* ---------- Онлайн-запись ---------- */
+const B={step:0,s:null,m:null,day:null,time:null,name:'',phone:'',agree:false,note:''};
+const iso=d=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+const nice=s=>new Date(s+'T12:00').toLocaleDateString('ru-RU',{weekday:'long',day:'numeric',month:'long'});
+const hm=m=>`${String(m/60|0).padStart(2,'0')}:${String(m%60).padStart(2,'0')}`;
+function slots(day){
+ const now=new Date(),min=iso(now)===day?now.getHours()*60+now.getMinutes()+60:0,out=[],dur=ALL[B.s].m;
+ for(let m=600;m+dur<=1260;m+=30){
+  let h=0;for(const ch of day+B.m+'x'+m)h=(h*31+ch.charCodeAt(0))%997;
+  if(m>=min)out.push({m,free:h%10>2});
+ }
+ return out;
+}
+function pick(s,note=''){B.s=s;B.note=note;B.time=null;B.done=false;if(B.m!==null&&!MASTERS[B.m].cats.includes(ALL[s].ci))B.m=null;B.step=B.m===null?1:2;if(store.get())toast('Сначала отмените текущую запись, чтобы создать новую');render()}
+const summary=r=>`${r.service}\nМастер: ${r.master}\n${r.when}, ${r.time}\nЦена: ${money(r.price)}${r.note?'\n'+r.note:''}`;
+function render(){
+ const box=$('#formBox'),saved=store.get()||B.memory;
+ const bars=n=>$$('#bar i').forEach((x,i)=>x.classList.toggle('d',i<n));
+ if(saved){bars(4);
+  box.innerHTML=`<div id="form"><h3>✓ Демо-запись сохранена</h3><p></p><div class="sum"></div><p style="font-size:14px">Это пример: салон не получил заявку.</p><div class="row"><button class="btn" id="copy">Скопировать детали</button><button class="chip" id="cancel">Отменить запись</button></div></div>`;
+  box.querySelector('p').textContent=`${saved.name}, ваша запись:`;box.querySelector('.sum').textContent=summary(saved);
+  $('#copy').onclick=async()=>{try{await navigator.clipboard.writeText(summary(saved));toast('Скопировано')}catch(e){toast('Не удалось скопировать. Выделите текст вручную.')}};
+  $('#cancel').onclick=e=>{const b=e.target;if(!b.dataset.sure){b.dataset.sure=1;b.textContent='Точно отменить?';return}store.set(null);B.memory=null;Object.assign(B,{step:0,s:null,m:null,day:null,time:null,note:''});render();toast('Запись отменена')};
+  return}
+ bars(B.step+1);let h='';
+ if(B.step===0){
+  const ok=i=>B.m===null||MASTERS[B.m].cats.includes(ALL[i].ci);
+  h=`<h3>Выберите услугу</h3>${B.m!==null?`<p>Мастер: ${MASTERS[B.m].n}. <button class="chip" type="button" id="anyM">Показать все услуги</button></p>`:''}<div class="opts" style="max-height:38vh;overflow-y:auto;padding:3px">${ALL.map((s,i)=>ok(i)?`<button type="button" class="chip" data-v="${i}" data-k="s" aria-pressed="${B.s===i}">${s.n} · ${money(s.p)}</button>`:'').join('')}</div>`;
+ }else if(B.step===1){
+  h=`<h3>Выберите мастера</h3><p>${ALL[B.s].n}</p><div class="opts">${MASTERS.map((m,i)=>m.cats.includes(ALL[B.s].ci)?`<button type="button" class="chip" data-v="${i}" data-k="m" aria-pressed="${B.m===i}">${m.n} · ${m.r}</button>`:'').join('')}</div>`;
+ }else if(B.step===2){
+  const days=[];for(let i=0;days.length<14&&i<20;i++){const d=new Date();d.setDate(d.getDate()+i);days.push(d)}
+  if(!B.day||B.day<iso(new Date()))B.day=iso(days.find(d=>slots(iso(d)).some(s=>s.free))||days[1]);
+  const sl=slots(B.day);
+  h=`<h3>Выберите день и время</h3><div class="days">${days.map(d=>`<button type="button" class="chip" data-v="${iso(d)}" data-k="day" aria-pressed="${B.day===iso(d)}">${d.toLocaleDateString('ru-RU',{weekday:'short'})}<br><b>${d.getDate()}</b><br><small>${d.toLocaleDateString('ru-RU',{month:'short'})}</small></button>`).join('')}</div><p>${nice(B.day)}</p><div class="times">${sl.map(s=>`<button type="button" class="chip" data-v="${s.m}" data-k="time" aria-pressed="${B.time===s.m}" ${s.free?'':'disabled'}>${hm(s.m)}</button>`).join('')}</div>${sl.some(s=>s.free)?'':'<p>На этот день свободного времени нет. Выберите другой.</p>'}`;
+ }else{
+  h=`<h3>Ваши контакты</h3><div class="sum" id="pre"></div><label class="field">Имя<input id="fname" autocomplete="given-name" maxlength="40"></label><label class="field">Телефон<input id="fphone" type="tel" inputmode="tel" autocomplete="tel" placeholder="+7 (___) ___-__-__"></label><label style="display:flex;gap:9px;font-size:14px"><input type="checkbox" id="fagree"> Понимаю, что это демо и салон не получит заявку</label><p class="err" id="err" role="alert"></p>`;
+ }
+ const ready=[B.s!==null,B.m!==null,B.time!==null,true][B.step];
+ box.innerHTML=`<form id="form" novalidate>${h}<div class="foot">${B.step?'<button type="button" class="chip" id="back">← Назад</button>':'<span></span>'}<button class="btn" ${ready?'':'disabled'}>${B.step===3?'Подтвердить запись':'Продолжить'}</button></div></form>`;
+ const form=$('#form');
+ form.onclick=e=>{
+  const b=e.target.closest('[data-k]');
+  if(b){const k=b.dataset.k,sc=[...form.querySelectorAll('.opts,.days')].map(x=>[x.scrollTop,x.scrollLeft]);
+   B[k]=k==='day'?b.dataset.v:+b.dataset.v;
+   if(k!=='time')B.time=null;if(k==='s')B.note='';
+   render();$('#form').style.animation='none';$$('#form .opts,#form .days').forEach((x,i)=>{if(sc[i]){x.scrollTop=sc[i][0];x.scrollLeft=sc[i][1]}});
+   $(`#form [data-k="${k}"][data-v="${b.dataset.v}"]`)?.focus({preventScroll:true})}
+  if(e.target.id==='anyM'){B.m=null;render()}
+  if(e.target.id==='back'){B.step--;render()}
+ };
+ const rec=()=>({service:ALL[B.s].n,price:ALL[B.s].p,master:MASTERS[B.m].n,when:nice(B.day),time:hm(B.time),note:B.note,name:B.name});
+ if(B.step===3){
+  $('#pre').textContent=summary(rec());
+  const nm=$('#fname'),ph=$('#fphone'),ag=$('#fagree');nm.value=B.name;ph.value=B.phone;ag.checked=B.agree;
+  nm.oninput=()=>B.name=nm.value;ag.onchange=()=>B.agree=ag.checked;
+  ph.oninput=e=>{let d=ph.value.replace(/\D/g,'');
+   if(e.inputType&&e.inputType.startsWith('delete')){B.phone=ph.value;return}
+   if(d[0]==='7'||d[0]==='8')d=d.slice(1);d=d.slice(0,10);
+   let v='+7';if(d)v+=' ('+d.slice(0,3);if(d.length>3)v+=') '+d.slice(3,6);if(d.length>6)v+='-'+d.slice(6,8);if(d.length>8)v+='-'+d.slice(8);
+   ph.value=B.phone=v};
+ }
+ form.onsubmit=e=>{e.preventDefault();
+  if(B.step<3){B.step++;render();return}
+  const err=m=>$('#err').textContent=m;
+  if(B.name.trim().length<2)return err('Введите имя: минимум две буквы.');
+  if(!/^(\+7|7|8)\d{10}$/.test(B.phone.replace(/[^\d+]/g,'')))return err('Введите номер полностью: +7 и ещё 10 цифр.');
+  if(!B.agree)return err('Отметьте, что понимаете условия демо.');
+  if(!slots(B.day).some(s=>s.m===B.time&&s.free)){B.step=2;B.time=null;render();toast('Это время уже недоступно. Выберите другое.');return}
+  const r={...rec(),name:B.name.trim(),day:B.day,end:B.time+ALL[B.s].m};
+  store.set(r);if(!store.get())B.memory=r;B.name=B.phone='';B.agree=false;render();confetti();
+ };
+}
+function confetti(){if(calm)return;for(let i=0;i<50;i++){const p=document.createElement('i');p.style.cssText=`position:fixed;left:50%;top:45%;width:9px;height:14px;border-radius:50%;z-index:25;pointer-events:none;background:${['#d9784a','#f3d9d6','#7a2e4d','#ffd98a'][i%4]}`;document.body.append(p);
+ p.animate([{transform:'none',opacity:1},{transform:`translate(${(Math.random()-.5)*80}vw,${(Math.random()-.6)*70}vh) rotate(${Math.random()*720}deg)`,opacity:0}],{duration:1100+Math.random()*700,easing:'cubic-bezier(.1,.8,.3,1)'}).onfinish=()=>p.remove()}}
+/* прошедшую запись убираем */
+{const r=store.get();if(r&&r.day){const end=new Date(r.day+'T00:00');end.setMinutes(r.end);if(end<new Date())store.set(null)}}
+render();
+
+function status(){const h=new Date().getHours();$('#status').textContent=h>=10&&h<21?'● Сейчас открыто, до 21:00':'○ Сейчас закрыто. Записаться в демо можно в любое время'}
+status();setInterval(status,60000);
+const start=Math.max(0,fromHash());
+if(start){scenes[0].classList.remove('on');scenes[start].classList.add('on');cur=start}
+chrome(cur);
+</script>
+</body>
+</html>
